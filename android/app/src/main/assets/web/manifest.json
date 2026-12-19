@@ -1,0 +1,16 @@
+{
+  "name": "내 목·허리 자세 교정 가이드",
+  "short_name": "자세 교정 가이드",
+  "description": "100% 자체 제작 관절 모션 SVG 애니메이션으로 따라 하는 목·허리 스트레칭 및 일상 자세 교정 가이드",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0e1513",
+  "theme_color": "#0d9488",
+  "icons": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
