@@ -18,6 +18,8 @@ import {
   renderPhoneGood,
   renderBikeBad,
   renderBikeGood,
+  renderBikeConsoleBad,
+  renderBikeConsoleGood,
   renderBikeSaddle,
 } from './postureAnimations.js';
 
@@ -37,6 +39,8 @@ export const ANIMATION_MAP = {
   'phone-good': renderPhoneGood,
   'bike-bad': renderBikeBad,
   'bike-good': renderBikeGood,
+  'bike-console-bad': renderBikeConsoleBad,
+  'bike-console-good': renderBikeConsoleGood,
   'bike-saddle': renderBikeSaddle,
 };
 

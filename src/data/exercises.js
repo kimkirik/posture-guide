@@ -291,6 +291,28 @@ export const BIKE_COMPARISON = {
       { title: '어깨 힘 빼기 + 팔꿈치 살짝 굽힘', desc: '핸들을 꽉 쥐지 말고 가볍게 얹어 어깨와 목이 편안하게 내려가게 합니다.' },
     ],
   },
+  consoleBadCase: {
+    id: 'bike-console-bad',
+    badge: '⚠️ 계기판 거치 · 나쁜 자세 (X)',
+    title: '낮은 계기판 보려고 고개 푹 숙임 + 말린 어깨·굽은 등',
+    animationKey: 'bike-console-bad',
+    warnings: [
+      '낮은 계기판을 따라 고개를 푹 숙이면 뒷목·승모근에 머리 무게의 수 배에 달하는 하중이 쏠립니다.',
+      '어깨가 앞으로 말리고 등이 구부정하게 굽어 허리 디스크 압박이 커집니다.',
+      '핸들에 상체 체중을 실어 기대면 손목과 어깨 관절까지 쉽게 뻐근해집니다.',
+    ],
+  },
+  consoleGoodCase: {
+    id: 'bike-console-good',
+    badge: '⭕ 계기판 거치 · 그나마 잘 타는 요령 (O)',
+    title: '상체 꼿꼿이 + 턱 살짝 당기고 눈동자(시선)만 아래로',
+    animationKey: 'bike-console-good',
+    checklist: [
+      { title: '안장·상체 꼿꼿이 세우기', desc: '골반을 세워 허리·등을 곧게 펴고 어깨가 앞으로 말리지 않게 가슴을 열어 줍니다.' },
+      { title: '고개 꺾지 말고 시선(눈동자)만 아래로', desc: '고개를 숙이는 대신 턱만 살짝 당긴 채 눈동자만 아래 화면으로 내리고, 틈틈이 정면 먼 곳을 봐 줍니다.' },
+      { title: '거치 각도 최대한 세우기 & 핸들 체중 금지', desc: '태블릿 각도를 최대한 세워 시선 낙차를 줄이고, 핸들에는 체중을 싣지 말고 손만 가볍게 얹습니다.' },
+    ],
+  },
   saddleCheck: {
     id: 'bike-saddle',
     badge: '📏 안장 높이 체크',

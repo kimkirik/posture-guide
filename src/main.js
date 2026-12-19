@@ -362,7 +362,8 @@ function renderPhoneTab(tabMeta) {
     </div>
 
     <div class="ox-section-label good" style="margin-top: 26px;">그나마 최선의 자세 (O)</div>
-    <article class="compare-card is-good single-wide">
+    <div class="ox-section-label good" style="margin-top: 26px;">③ 안장 높이 체크</div>
+    <article class="compare-card is-good single-wide" style="margin-top: 0;">
       <div class="compare-card-head">
         <span class="ox-badge good">${bestCase.badge}</span>
         <h2 class="card-title">${bestCase.title}</h2>
@@ -402,7 +403,7 @@ function renderPhoneTab(tabMeta) {
 }
 
 function renderBikeTab(tabMeta) {
-  const { badCase, goodCase, saddleCheck } = BIKE_COMPARISON;
+  const { badCase, goodCase, consoleBadCase, consoleGoodCase, saddleCheck } = BIKE_COMPARISON;
   return `
     <section class="section-hero">
       <div>
@@ -412,6 +413,7 @@ function renderBikeTab(tabMeta) {
     </section>
     ${renderLegend()}
 
+    <div class="ox-section-label good">① 2층 침대 · 외부 거치대 높이 비교 (O vs X)</div>
     <div class="cards-grid">
       <article class="compare-card is-bad">
         <div class="compare-card-head">
@@ -442,7 +444,39 @@ function renderBikeTab(tabMeta) {
       </article>
     </div>
 
-    <article class="compare-card is-good single-wide">
+    <div class="ox-section-label good" style="margin-top: 26px;">② 실내자전거 자체 계기판(디스플레이) 위에 올려둘 때 (O vs X)</div>
+    <div class="cards-grid">
+      <article class="compare-card is-bad">
+        <div class="compare-card-head">
+          <span class="ox-badge bad">${consoleBadCase.badge}</span>
+          <h2 class="card-title">${consoleBadCase.title}</h2>
+        </div>
+        ${renderStageHtml(consoleBadCase.id, 'is-danger')}
+        <div class="card-body">
+          <ul class="compare-list is-bad">
+            ${consoleBadCase.warnings.map((w) => `<li>${w}</li>`).join('')}
+          </ul>
+        </div>
+      </article>
+
+      <article class="compare-card is-good">
+        <div class="compare-card-head">
+          <span class="ox-badge good">${consoleGoodCase.badge}</span>
+          <h2 class="card-title">${consoleGoodCase.title}</h2>
+        </div>
+        ${renderStageHtml(consoleGoodCase.id, 'is-good')}
+        <div class="card-body">
+          <ul class="compare-list is-good">
+            ${consoleGoodCase.checklist
+              .map((c) => `<li><strong>${c.title}</strong>${c.desc}</li>`)
+              .join('')}
+          </ul>
+        </div>
+      </article>
+    </div>
+
+    <div class="ox-section-label good" style="margin-top: 26px;">③ 안장 높이 체크</div>
+    <article class="compare-card is-good single-wide" style="margin-top: 0;">
       <div class="compare-card-head">
         <span class="ox-badge good">${saddleCheck.badge}</span>
         <h2 class="card-title">${saddleCheck.title}</h2>
@@ -617,6 +651,8 @@ function renderApp() {
   } else if (state.tab === 'bike') {
     bindStage(BIKE_COMPARISON.badCase.id, BIKE_COMPARISON.badCase.animationKey);
     bindStage(BIKE_COMPARISON.goodCase.id, BIKE_COMPARISON.goodCase.animationKey);
+    bindStage(BIKE_COMPARISON.consoleBadCase.id, BIKE_COMPARISON.consoleBadCase.animationKey);
+    bindStage(BIKE_COMPARISON.consoleGoodCase.id, BIKE_COMPARISON.consoleGoodCase.animationKey);
     bindStage(BIKE_COMPARISON.saddleCheck.id, BIKE_COMPARISON.saddleCheck.animationKey);
   }
 

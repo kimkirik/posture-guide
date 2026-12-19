@@ -83,30 +83,30 @@ td.rounded_rectangle([1360, 180, 2220, 1220], radius=68, fill=(22, 42, 38))
 for y in range(250, 1160, 48):
     td.line([(1810, y), (1810, min(y + 26, 1160))], fill=(94, 234, 212), width=8)
 
-# Soft studio character (smooth hair, warm skin, teal athletic top, pearl spine)
+# Soft studio character (smooth hair, warm skin, teal athletic top, pearl spine, natural short neck)
 # Hair ponytail & volume
-td.ellipse([1660, 380, 1780, 500], fill=(38, 46, 62))
+td.ellipse([1650, 415, 1770, 535], fill=(38, 46, 62))
 # Torso (teal athletic silhouette)
 td.rounded_rectangle([1680, 620, 1940, 1140], radius=110, fill=(13, 148, 136))
 td.rounded_rectangle([1710, 640, 1910, 1120], radius=95, fill=(20, 184, 166))
-# Neck
-td.rounded_rectangle([1772, 535, 1852, 650], radius=36, fill=(242, 200, 170))
+# Neck (short natural proportion)
+td.rounded_rectangle([1772, 565, 1852, 650], radius=32, fill=(242, 200, 170))
 # Head
-td.ellipse([1718, 340, 1906, 540], fill=(248, 214, 188))
+td.ellipse([1718, 385, 1906, 585], fill=(248, 214, 188))
 # Hair cap
-td.pieslice([1708, 326, 1910, 520], start=170, end=355, fill=(38, 46, 62))
+td.pieslice([1708, 371, 1910, 565], start=170, end=355, fill=(38, 46, 62))
 # Gentle eye & cheek & smile
-td.ellipse([1846, 430, 1860, 444], fill=(30, 41, 59))
-td.ellipse([1824, 462, 1856, 480], fill=(244, 132, 146))
-td.arc([1842, 474, 1880, 504], start=15, end=140, fill=(154, 107, 82), width=6)
+td.ellipse([1846, 475, 1860, 489], fill=(30, 41, 59))
+td.ellipse([1824, 507, 1856, 525], fill=(244, 132, 146))
+td.arc([1842, 519, 1880, 549], start=15, end=140, fill=(154, 107, 82), width=6)
 
 # Spine pearl curve
 for (sx, sy) in [(1810, 670), (1798, 770), (1810, 870), (1822, 970), (1810, 1070)]:
     td.ellipse([sx - 20, sy - 20, sx + 20, sy + 20], fill=(204, 251, 241), outline=(13, 148, 136), width=8)
 
 # Tuck arrow
-td.line([(1530, 442), (1668, 442)], fill=(94, 234, 212), width=16)
-td.polygon([(1654, 408), (1702, 442), (1654, 476)], fill=(94, 234, 212))
+td.line([(1530, 487), (1668, 487)], fill=(94, 234, 212), width=16)
+td.polygon([(1654, 453), (1702, 487), (1654, 521)], fill=(94, 234, 212))
 
 # Bottom pill inside card
 td.rounded_rectangle([1430, 1264, 2150, 1384], radius=60, fill=(13, 148, 136))

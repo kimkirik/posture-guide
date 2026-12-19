@@ -7,7 +7,7 @@ export function easeInOut(t) {
 }
 
 export function getHoldCycle(tSec, period = 6.2, holdLabel = '유지', moveLabel = '동작 수행') {
-  const u = ((tSec % period) + period) % period / period;
+  const u = (((tSec % period) + period) % period) / period;
   if (u < 0.22) return { p: 0, phase: '준비 · 호흡' };
   if (u < 0.45) {
     const k = easeInOut((u - 0.22) / 0.23);
@@ -19,7 +19,7 @@ export function getHoldCycle(tSec, period = 6.2, holdLabel = '유지', moveLabel
 }
 
 export function getWaveCycle(tSec, period = 5.2) {
-  const u = ((tSec % period) + period) % period / period;
+  const u = (((tSec % period) + period) % period) / period;
   const s = 0.5 - 0.5 * Math.cos(u * Math.PI * 2);
   return { s, u };
 }
@@ -28,44 +28,33 @@ export function f(n) {
   return Number(n).toFixed(1);
 }
 
+// Flat vector pilates / physical-care palette (opaque, zero joint-seam artifacts)
+export const PALETTE = {
+  skin: '#F5C6A5',
+  skinBack: '#E3AF8C',
+  hair: '#2B3344',
+  top: '#14B8A6',
+  topDark: '#0D9488',
+  topSleeve: '#2DD4BF',
+  pants: '#334155',
+  pantsBack: '#1E293B',
+  shoe: '#F8FAFC',
+  shoeAccent: '#14B8A6',
+};
+
 /**
- * Shared studio gradients & soft filters injected inside each SVG
+ * Shared studio soft-glow & prop gradients injected inside each SVG
  */
 export function studioDefs(uid = 'g') {
   return `
     <defs>
-      <linearGradient id="${uid}-skin" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#FCE2CC" />
-        <stop offset="100%" stop-color="#E6B692" />
-      </linearGradient>
-      <linearGradient id="${uid}-hair" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#3B4254" />
-        <stop offset="100%" stop-color="#1E2430" />
-      </linearGradient>
-      <linearGradient id="${uid}-top" x1="0" y1="0" x2="0.8" y2="1">
-        <stop offset="0%" stop-color="#2DD4BF" />
-        <stop offset="55%" stop-color="#0D9488" />
-        <stop offset="100%" stop-color="#0F766E" />
-      </linearGradient>
-      <linearGradient id="${uid}-top-soft" x1="0" y1="0" x2="1" y2="1">
-        <stop offset="0%" stop-color="#5EEAD4" />
-        <stop offset="100%" stop-color="#14B8A6" />
-      </linearGradient>
-      <linearGradient id="${uid}-pants" x1="0" y1="0" x2="0.5" y2="1">
-        <stop offset="0%" stop-color="#475569" />
-        <stop offset="100%" stop-color="#1E293B" />
-      </linearGradient>
-      <linearGradient id="${uid}-pants-back" x1="0" y1="0" x2="0.5" y2="1">
-        <stop offset="0%" stop-color="#334155" />
-        <stop offset="100%" stop-color="#172030" />
-      </linearGradient>
       <linearGradient id="${uid}-mat" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#99F6E4" stop-opacity="0.65" />
-        <stop offset="100%" stop-color="#0D9488" stop-opacity="0.35" />
+        <stop offset="0%" stop-color="#99F6E4" stop-opacity="0.72" />
+        <stop offset="100%" stop-color="#0D9488" stop-opacity="0.38" />
       </linearGradient>
       <linearGradient id="${uid}-pillow" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
-        <stop offset="100%" stop-color="#CBD5E1" stop-opacity="0.9" />
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96" />
+        <stop offset="100%" stop-color="#CBD5E1" stop-opacity="0.92" />
       </linearGradient>
       <linearGradient id="${uid}-pillow-mint" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0%" stop-color="#CCFBF1" />
@@ -84,37 +73,33 @@ export function studioDefs(uid = 'g') {
         <stop offset="100%" stop-color="#818CF8" />
       </linearGradient>
       <radialGradient id="${uid}-glow-engage" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.72" />
-        <stop offset="65%" stop-color="#F59E0B" stop-opacity="0.22" />
+        <stop offset="0%" stop-color="#F59E0B" stop-opacity="0.68" />
+        <stop offset="65%" stop-color="#F59E0B" stop-opacity="0.2" />
         <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
       </radialGradient>
       <radialGradient id="${uid}-glow-relax" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.72" />
-        <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.22" />
+        <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.68" />
+        <stop offset="65%" stop-color="#38BDF8" stop-opacity="0.2" />
         <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
       </radialGradient>
       <radialGradient id="${uid}-glow-good" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.65" />
+        <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.62" />
         <stop offset="65%" stop-color="#14B8A6" stop-opacity="0.18" />
         <stop offset="100%" stop-color="#14B8A6" stop-opacity="0" />
       </radialGradient>
       <radialGradient id="${uid}-glow-danger" cx="50%" cy="50%" r="50%">
-        <stop offset="0%" stop-color="#EF4444" stop-opacity="0.75" />
-        <stop offset="65%" stop-color="#EF4444" stop-opacity="0.25" />
+        <stop offset="0%" stop-color="#EF4444" stop-opacity="0.7" />
+        <stop offset="65%" stop-color="#EF4444" stop-opacity="0.22" />
         <stop offset="100%" stop-color="#EF4444" stop-opacity="0" />
       </radialGradient>
       <filter id="${uid}-shadow" x="-15%" y="-15%" width="130%" height="140%">
-        <feDropShadow dx="0" dy="3" stdDeviation="3.2" flood-color="#0F172A" flood-opacity="0.14" />
+        <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#0F172A" flood-opacity="0.13" />
       </filter>
     </defs>
   `;
 }
 
-/**
- * Smooth anatomical tapered limb between (x1,y1) with radius r1 and (x2,y2) with radius r2.
- * Looks like real drawn arms/legs instead of crude stick lines!
- */
-export function taperedLimb(x1, y1, x2, y2, r1, r2, fill, stroke = 'rgba(15,23,42,0.16)') {
+function segmentPath(x1, y1, x2, y2, r1, r2) {
   const dx = x2 - x1;
   const dy = y2 - y1;
   const len = Math.hypot(dx, dy) || 1;
@@ -130,7 +115,7 @@ export function taperedLimb(x1, y1, x2, y2, r1, r2, fill, stroke = 'rgba(15,23,4
   const p4x = x1 - nx * r1;
   const p4y = y1 - ny * r1;
 
-  const d = [
+  return [
     `M ${f(p1x)} ${f(p1y)}`,
     `L ${f(p2x)} ${f(p2y)}`,
     `A ${f(r2)} ${f(r2)} 0 0 1 ${f(p3x)} ${f(p3y)}`,
@@ -138,8 +123,116 @@ export function taperedLimb(x1, y1, x2, y2, r1, r2, fill, stroke = 'rgba(15,23,4
     `A ${f(r1)} ${f(r1)} 0 0 1 ${f(p1x)} ${f(p1y)}`,
     'Z',
   ].join(' ');
+}
 
-  return `<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="1.2" stroke-linejoin="round" />`;
+/**
+ * Seamless single tapered limb segment (opaque flat color, no stroke)
+ */
+export function seamlessSegment(x1, y1, x2, y2, r1, r2, color = PALETTE.skin) {
+  return `<path d="${segmentPath(x1, y1, x2, y2, r1, r2)}" fill="${color}" stroke="none" />`;
+}
+
+/**
+ * Seamless two-segment bent limb (shoulder->elbow->wrist or hip->knee->ankle)
+ * Rendered in a single opaque flat color with stroke="none" so no joint seam or hole appears.
+ */
+export function seamlessLimb(x1, y1, jx, jy, x2, y2, r1, rMid, r2, color = PALETTE.skin) {
+  return `<g fill="${color}" stroke="none">
+    <path d="${segmentPath(x1, y1, jx, jy, r1, rMid)}" />
+    <path d="${segmentPath(jx, jy, x2, y2, rMid, r2)}" />
+    <circle cx="${f(jx)}" cy="${f(jy)}" r="${f(rMid)}" />
+  </g>`;
+}
+
+/**
+ * Seamless concave neck connecting deep inside torso/collar (sx,sy) to inside head (hx,hy).
+ * Prevents any white gap regardless of head rotation.
+ */
+export function seamlessNeck(sx, sy, hx, hy, rShoulder = 11, rHead = 8.8, color = PALETTE.skin) {
+  const dx = hx - sx;
+  const dy = hy - sy;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const nx = -uy;
+  const ny = ux;
+
+  // Extend slightly inside both torso and head to guarantee zero gap
+  const ax = sx - ux * 5;
+  const ay = sy - uy * 5;
+  const bx = hx + ux * 6;
+  const by = hy + uy * 6;
+
+  const p1x = ax + nx * rShoulder;
+  const p1y = ay + ny * rShoulder;
+  const p2x = bx + nx * rHead;
+  const p2y = by + ny * rHead;
+  const p3x = bx - nx * rHead;
+  const p3y = by - ny * rHead;
+  const p4x = ax - nx * rShoulder;
+  const p4y = ay - ny * rShoulder;
+
+  const midX = (ax + bx) * 0.5;
+  const midY = (ay + by) * 0.5;
+  const midW = (rShoulder + rHead) * 0.46;
+
+  const d = [
+    `M ${f(p1x)} ${f(p1y)}`,
+    `Q ${f(midX + nx * midW)} ${f(midY + ny * midW)} ${f(p2x)} ${f(p2y)}`,
+    `L ${f(p3x)} ${f(p3y)}`,
+    `Q ${f(midX - nx * midW)} ${f(midY - ny * midW)} ${f(p4x)} ${f(p4y)}`,
+    'Z',
+  ].join(' ');
+
+  return `<path d="${d}" fill="${color}" stroke="none" />`;
+}
+
+/**
+ * Contoured pilates torso silhouette (side profile) with natural chest/waist curve and collar
+ */
+export function contouredTorso(hipX, hipY, shoulderX, shoulderY, hipR = 15, chestR = 16, fill = PALETTE.top, facing = 1) {
+  const dx = shoulderX - hipX;
+  const dy = shoulderY - hipY;
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  // Front normal points in facing direction relative to torso axis
+  const nx = -uy * facing;
+  const ny = ux * facing;
+
+  const waistX = lerp(hipX, shoulderX, 0.46);
+  const waistY = lerp(hipY, shoulderY, 0.46);
+  const waistR = Math.min(hipR, chestR) * 0.88;
+
+  const fHipX = hipX + nx * hipR;
+  const fHipY = hipY + ny * hipR;
+  const fWaistX = waistX + nx * waistR;
+  const fWaistY = waistY + ny * waistR;
+  const fChestX = shoulderX + nx * (chestR * 1.04);
+  const fChestY = shoulderY + ny * (chestR * 1.04);
+
+  const bChestX = shoulderX - nx * (chestR * 0.96);
+  const bChestY = shoulderY - ny * (chestR * 0.96);
+  const bWaistX = waistX - nx * (waistR * 0.96);
+  const bWaistY = waistY - ny * (waistR * 0.96);
+  const bHipX = hipX - nx * hipR;
+  const bHipY = hipY - ny * hipR;
+
+  const topCapX = shoulderX + ux * 7;
+  const topCapY = shoulderY + uy * 7;
+  const botCapX = hipX - ux * 6;
+  const botCapY = hipY - uy * 6;
+
+  const d = [
+    `M ${f(fHipX)} ${f(fHipY)}`,
+    `Q ${f(fWaistX)} ${f(fWaistY)} ${f(fChestX)} ${f(fChestY)}`,
+    `Q ${f(topCapX)} ${f(topCapY)} ${f(bChestX)} ${f(bChestY)}`,
+    `Q ${f(bWaistX)} ${f(bWaistY)} ${f(bHipX)} ${f(bHipY)}`,
+    `Q ${f(botCapX)} ${f(botCapY)} ${f(fHipX)} ${f(fHipY)}`,
+    'Z',
+  ].join(' ');
+
+  return `<path d="${d}" fill="${fill}" stroke="none" />`;
 }
 
 /**
@@ -148,8 +241,8 @@ export function taperedLimb(x1, y1, x2, y2, r1, r2, fill, stroke = 'rgba(15,23,4
 export function shoe(x, y, angleDeg = 0, facing = 1) {
   return `
     <g transform="translate(${f(x)}, ${f(y)}) rotate(${f(angleDeg)}) scale(${facing}, 1)">
-      <path d="M -9 -4 C -9 -8, 4 -9, 13 -3 C 18 0, 19 5, 16 7 L -8 7 C -11 7, -11 1, -9 -4 Z" fill="#F8FAFC" stroke="#334155" stroke-width="1.4" />
-      <path d="M -9 4 L 17 4 C 17 6.5, 15 7.5, 12 7.5 L -8 7.5 Z" fill="#0D9488" />
+      <path d="M -8 -4 C -8 -8, 4 -9, 13 -3 C 17 0, 18 5, 15 7 L -7 7 C -10 7, -10 1, -8 -4 Z" fill="${PALETTE.shoe}" stroke="#334155" stroke-width="1.2" />
+      <path d="M -8 4 L 16 4 C 16 6.2, 14 7.2, 11 7.2 L -7 7.2 Z" fill="${PALETTE.shoeAccent}" />
     </g>
   `;
 }
@@ -157,8 +250,8 @@ export function shoe(x, y, angleDeg = 0, facing = 1) {
 /**
  * Soft hand / palm
  */
-export function hand(x, y, r = 6.2, uid = 'g') {
-  return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="url(#${uid}-skin)" stroke="rgba(15,23,42,0.16)" stroke-width="1.1" />`;
+export function hand(x, y, r = 5.6, color = PALETTE.skin) {
+  return `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${color}" stroke="none" />`;
 }
 
 /**
@@ -170,52 +263,64 @@ export function glowZone(cx, cy, rx, ry, kind = 'relax', opacity = 0.85, rot = 0
 }
 
 /**
- * Graceful side-profile head with modern editorial hair, soft ear, calm eye, rosy cheek, and gaze line
+ * Graceful flat-vector side-profile head with smooth jawline, editorial hair,
+ * and independent gazeAngleDeg (for looking down with eyes without bending neck).
  */
-export function sideHead(
-  cx,
-  cy,
-  r = 22,
-  angleDeg = 0,
-  facing = 1,
-  showGaze = false,
-  gazeLen = 82,
-  gazeColor = 'var(--accent)',
-  uid = 'g'
-) {
+export function sideHead(cx, cy, r = 21, angleDeg = 0, facing = 1, opts = {}) {
+  const {
+    showGaze = false,
+    gazeLen = 84,
+    gazeAngleDeg = 0,
+    gazeColor = 'var(--accent)',
+    hairBun = true,
+  } = opts;
+
+  const eyeX = r * 0.62;
+  const eyeY = -r * 0.06 + (gazeAngleDeg > 15 ? 1.8 : gazeAngleDeg < -15 ? -1.5 : 0);
+  const gazeRad = (gazeAngleDeg * Math.PI) / 180;
+  const gx2 = eyeX + Math.cos(gazeRad) * gazeLen;
+  const gy2 = eyeY + Math.sin(gazeRad) * gazeLen;
+
   const gaze = showGaze
-    ? `<line x1="${f(r * 0.65)}" y1="${f(-2)}" x2="${f(r * 0.65 + gazeLen)}" y2="${f(-2)}" stroke="${gazeColor}" stroke-width="2" stroke-dasharray="5 4" opacity="0.88" />`
+    ? `<line x1="${f(eyeX)}" y1="${f(eyeY)}" x2="${f(gx2)}" y2="${f(gy2)}" stroke="${gazeColor}" stroke-width="2" stroke-dasharray="5 4" opacity="0.9" />`
     : '';
+
+  const bun = hairBun
+    ? `<circle cx="${f(-r * 0.96)}" cy="${f(-r * 0.14)}" r="${f(r * 0.4)}" fill="${PALETTE.hair}" />`
+    : '';
+
   return `
     <g transform="translate(${f(cx)}, ${f(cy)}) rotate(${f(angleDeg)}) scale(${facing}, 1)">
-      <!-- 뒤쪽 포니테일/머리 볼륨 -->
-      <circle cx="${f(-r * 0.98)}" cy="${f(-r * 0.12)}" r="${f(r * 0.42)}" fill="url(#${uid}-hair)" />
-      <!-- 얼굴 윤곽 -->
-      <path d="M ${f(-r * 0.72)} ${f(r * 0.52)}
+      ${bun}
+      <!-- 얼굴 윤곽 (외곽선 없이 부드러운 턱선) -->
+      <path d="M ${f(-r * 0.72)} ${f(r * 0.54)}
                C ${f(-r * 1.02)} ${f(r * 0.05)}, ${f(-r * 0.92)} ${f(-r * 0.95)}, ${f(0)} ${f(-r * 0.98)}
-               C ${f(r * 0.68)} ${f(-r * 0.98)}, ${f(r * 0.96)} ${f(-r * 0.48)}, ${f(r * 0.94)} ${f(-r * 0.05)}
-               L ${f(r * 1.08)} ${f(r * 0.14)}
-               Q ${f(r * 0.95)} ${f(r * 0.28)} ${f(r * 0.88)} ${f(r * 0.34)}
-               C ${f(r * 0.86)} ${f(r * 0.72)}, ${f(r * 0.56)} ${f(r * 0.94)}, ${f(r * 0.12)} ${f(r * 0.92)}
-               C ${f(-r * 0.28)} ${f(r * 0.92)}, ${f(-r * 0.56)} ${f(r * 0.76)}, ${f(-r * 0.72)} ${f(r * 0.52)} Z"
-            fill="url(#${uid}-skin)" stroke="rgba(15,23,42,0.16)" stroke-width="1.3" />
-      <!-- 머리카락 (부드러운 앞머리 & 옆선) -->
+               C ${f(r * 0.68)} ${f(-r * 0.98)}, ${f(r * 0.96)} ${f(-r * 0.48)}, ${f(r * 0.93)} ${f(-r * 0.05)}
+               L ${f(r * 1.07)} ${f(r * 0.14)}
+               Q ${f(r * 0.94)} ${f(r * 0.28)} ${f(r * 0.87)} ${f(r * 0.34)}
+               C ${f(r * 0.84)} ${f(r * 0.72)}, ${f(r * 0.54)} ${f(r * 0.94)}, ${f(r * 0.12)} ${f(r * 0.92)}
+               C ${f(-r * 0.28)} ${f(r * 0.92)}, ${f(-r * 0.56)} ${f(r * 0.76)}, ${f(-r * 0.72)} ${f(r * 0.54)} Z"
+            fill="${PALETTE.skin}" stroke="none" />
+      <!-- 은은한 턱 음영 -->
+      <path d="M ${f(r * 0.12)} ${f(r * 0.88)} Q ${f(r * 0.52)} ${f(r * 0.88)} ${f(r * 0.74)} ${f(r * 0.66)}"
+            fill="none" stroke="rgba(160,100,70,0.22)" stroke-width="1.5" stroke-linecap="round" />
+      <!-- 머리카락 -->
       <path d="M ${f(-r * 0.82)} ${f(r * 0.36)}
                C ${f(-r * 1.08)} ${f(-r * 0.2)}, ${f(-r * 0.92)} ${f(-r * 1.06)}, ${f(r * 0.06)} ${f(-r * 1.05)}
                C ${f(r * 0.68)} ${f(-r * 1.04)}, ${f(r * 0.98)} ${f(-r * 0.68)}, ${f(r * 0.86)} ${f(-r * 0.36)}
                C ${f(r * 0.54)} ${f(-r * 0.48)}, ${f(r * 0.12)} ${f(-r * 0.45)}, ${f(-r * 0.16)} ${f(-r * 0.2)}
                C ${f(-r * 0.32)} ${f(-r * 0.04)}, ${f(-r * 0.36)} ${f(r * 0.24)}, ${f(-r * 0.52)} ${f(r * 0.42)}
                Z"
-            fill="url(#${uid}-hair)" />
+            fill="${PALETTE.hair}" />
       <!-- 헤어 하이라이트 -->
-      <path d="M ${f(-r * 0.45)} ${f(-r * 0.72)} Q ${f(r * 0.05)} ${f(-r * 0.88)} ${f(r * 0.48)} ${f(-r * 0.68)}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.2" stroke-linecap="round" />
-      <!-- 눈 & 눈썹 & 볼터치 & 미소 -->
+      <path d="M ${f(-r * 0.42)} ${f(-r * 0.72)} Q ${f(r * 0.06)} ${f(-r * 0.86)} ${f(r * 0.46)} ${f(-r * 0.68)}" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2" stroke-linecap="round" />
+      <!-- 눈썹·눈·볼·미소 -->
       <path d="M ${f(r * 0.44)} ${f(-r * 0.26)} Q ${f(r * 0.62)} ${f(-r * 0.34)} ${f(r * 0.76)} ${f(-r * 0.25)}" fill="none" stroke="#334155" stroke-width="1.5" stroke-linecap="round" />
-      <circle cx="${f(r * 0.62)}" cy="${f(-r * 0.06)}" r="2.2" fill="#1E293B" />
-      <ellipse cx="${f(r * 0.46)}" cy="${f(r * 0.22)}" rx="4.2" ry="2.6" fill="#F43F5E" opacity="0.22" />
+      <circle cx="${f(eyeX)}" cy="${f(eyeY)}" r="2.2" fill="#1E293B" />
+      <ellipse cx="${f(r * 0.46)}" cy="${f(r * 0.22)}" rx="4" ry="2.4" fill="#F43F5E" opacity="0.22" />
       <path d="M ${f(r * 0.56)} ${f(r * 0.44)} Q ${f(r * 0.72)} ${f(r * 0.52)} ${f(r * 0.82)} ${f(r * 0.42)}" fill="none" stroke="#9A6B52" stroke-width="1.5" stroke-linecap="round" />
       <!-- 귀 -->
-      <circle cx="${f(-r * 0.18)}" cy="${f(r * 0.12)}" r="4.2" fill="url(#${uid}-skin)" stroke="rgba(15,23,42,0.16)" stroke-width="1.1" />
+      <circle cx="${f(-r * 0.18)}" cy="${f(r * 0.12)}" r="3.8" fill="${PALETTE.skinBack}" />
       ${gaze}
     </g>
   `;
@@ -246,19 +351,12 @@ export function plushPillow(x, y, w, h, mint = false, uid = 'g') {
 }
 
 /**
- * Delicate pearl-beaded spine curve
+ * Delicate spine alignment guide curve
  */
 export function spineLine(d, color = 'var(--good)', width = 3.2, dash = '5 4') {
   return `
-    <path d="${d}" fill="none" stroke="${color}" stroke-width="${width + 3}" stroke-linecap="round" opacity="0.18" />
-    <path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="0.95" />
-  `;
-}
-
-export function jointDot(x, y, r = 4.2, color = 'var(--accent)') {
-  return `
-    <circle cx="${f(x)}" cy="${f(y)}" r="${f(r + 3.4)}" fill="${color}" opacity="0.2" />
-    <circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="#FFFFFF" stroke="${color}" stroke-width="2.4" />
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="${width + 3}" stroke-linecap="round" opacity="0.16" />
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="${width}" stroke-linecap="round" stroke-dasharray="${dash}" opacity="0.92" />
   `;
 }
 
