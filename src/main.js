@@ -8,6 +8,8 @@ import {
 } from './data/exercises.js';
 import {
   clearStages,
+  getPhotoSrc,
+  hasPhotoStage,
   registerStage,
   toggleStagePlay,
   toggleStageSpeed,
@@ -221,13 +223,27 @@ function updateProgressPill() {
   el.innerHTML = `${iconSvg('check', 16)} 오늘 완료 <strong>${doneCount} / ${list.length}</strong>`;
 }
 
-function renderStageHtml(stageId, variant = '') {
+function renderStageHtml(stageId, animationKey, title, variant = '') {
+  const isPhoto = hasPhotoStage(animationKey);
+  const mediaHtml = isPhoto
+    ? `<div class="photo-viewport">
+        <img
+          class="stage-photo"
+          src="${getPhotoSrc(animationKey)}"
+          alt="${title} 자세 시연 스튜디오 사진"
+          data-photo="${stageId}"
+          loading="eager"
+          decoding="async"
+        />
+      </div>`
+    : `<svg class="anim-svg" viewBox="0 0 480 300" data-svg="${stageId}" role="img" aria-label="${title} 자세 비교 도해"></svg>`;
+
   return `
     <div class="anim-stage-wrap ${variant}" data-stage-wrap="${stageId}">
-      <div class="stage-top-badges">
-        <span class="phase-chip" data-phase="${stageId}">준비 · 호흡</span>
+      ${mediaHtml}
+      <div class="stage-progress-track">
+        <div class="stage-progress-bar" data-bar="${stageId}"></div>
       </div>
-      <svg class="anim-svg" viewBox="0 0 480 300" data-svg="${stageId}" role="img" aria-label="자세 교정 움직이는 벡터 일러스트"></svg>
       <div class="stage-controls">
         <div class="stage-btn-group">
           <button type="button" class="mini-btn is-active" data-action="toggle-play" data-stage="${stageId}">
@@ -237,7 +253,7 @@ function renderStageHtml(stageId, variant = '') {
             1x 속도
           </button>
         </div>
-        <span class="breath-hint">100% 자체 제작 벡터 모션</span>
+        <span class="phase-chip" data-phase="${stageId}">준비 · 호흡</span>
       </div>
     </div>
   `;
@@ -259,7 +275,7 @@ function renderExerciseCard(ex) {
         </div>
       </div>
 
-      ${renderStageHtml(ex.id)}
+      ${renderStageHtml(ex.id, ex.animationKey, ex.title)}
 
       <div class="card-body">
         <ul class="points-list">
@@ -284,7 +300,7 @@ function renderExerciseCard(ex) {
               <span class="timer-digits">${ex.defaultHold}초</span>
               <span class="timer-meta">1 / ${ex.defaultSets} 세트 · ${ex.defaultHold}초 유지</span>
             </div>
-            <span class="diff-badge">${ex.breath}</span>
+            <span class="breath-note">${ex.breath}</span>
           </div>
           <div class="timer-progress"><div class="timer-progress-fill"></div></div>
           <div class="timer-actions">
@@ -350,7 +366,7 @@ function renderPhoneTab(tabMeta) {
             <span class="ox-badge bad">${item.badge}</span>
             <h2 class="card-title">${item.title}</h2>
           </div>
-          ${renderStageHtml(item.id, 'is-danger')}
+          ${renderStageHtml(item.id, item.animationKey, item.title, 'is-danger')}
           <div class="card-body">
             <ul class="compare-list is-bad">
               ${item.warnings.map((w) => `<li>${w}</li>`).join('')}
@@ -369,7 +385,7 @@ function renderPhoneTab(tabMeta) {
         <h2 class="card-title">${bestCase.title}</h2>
       </div>
       <div class="compare-body-split">
-        ${renderStageHtml(bestCase.id, 'is-good')}
+        ${renderStageHtml(bestCase.id, bestCase.animationKey, bestCase.title, 'is-good')}
         <div style="display:flex; flex-direction:column; gap:12px;">
           <ul class="compare-list is-good">
             ${bestCase.checklist
@@ -420,7 +436,7 @@ function renderBikeTab(tabMeta) {
           <span class="ox-badge bad">${badCase.badge}</span>
           <h2 class="card-title">${badCase.title}</h2>
         </div>
-        ${renderStageHtml(badCase.id, 'is-danger')}
+        ${renderStageHtml(badCase.id, badCase.animationKey, badCase.title, 'is-danger')}
         <div class="card-body">
           <ul class="compare-list is-bad">
             ${badCase.warnings.map((w) => `<li>${w}</li>`).join('')}
@@ -433,7 +449,7 @@ function renderBikeTab(tabMeta) {
           <span class="ox-badge good">${goodCase.badge}</span>
           <h2 class="card-title">${goodCase.title}</h2>
         </div>
-        ${renderStageHtml(goodCase.id, 'is-good')}
+        ${renderStageHtml(goodCase.id, goodCase.animationKey, goodCase.title, 'is-good')}
         <div class="card-body">
           <ul class="compare-list is-good">
             ${goodCase.checklist
@@ -451,7 +467,7 @@ function renderBikeTab(tabMeta) {
           <span class="ox-badge bad">${consoleBadCase.badge}</span>
           <h2 class="card-title">${consoleBadCase.title}</h2>
         </div>
-        ${renderStageHtml(consoleBadCase.id, 'is-danger')}
+        ${renderStageHtml(consoleBadCase.id, consoleBadCase.animationKey, consoleBadCase.title, 'is-danger')}
         <div class="card-body">
           <ul class="compare-list is-bad">
             ${consoleBadCase.warnings.map((w) => `<li>${w}</li>`).join('')}
@@ -464,7 +480,7 @@ function renderBikeTab(tabMeta) {
           <span class="ox-badge good">${consoleGoodCase.badge}</span>
           <h2 class="card-title">${consoleGoodCase.title}</h2>
         </div>
-        ${renderStageHtml(consoleGoodCase.id, 'is-good')}
+        ${renderStageHtml(consoleGoodCase.id, consoleGoodCase.animationKey, consoleGoodCase.title, 'is-good')}
         <div class="card-body">
           <ul class="compare-list is-good">
             ${consoleGoodCase.checklist
@@ -482,7 +498,7 @@ function renderBikeTab(tabMeta) {
         <h2 class="card-title">${saddleCheck.title}</h2>
       </div>
       <div class="compare-body-split">
-        ${renderStageHtml(saddleCheck.id, 'is-good')}
+        ${renderStageHtml(saddleCheck.id, saddleCheck.animationKey, saddleCheck.title, 'is-good')}
         <div>
           <p style="margin:0 0 10px; font-size:0.92rem; color:var(--text-muted);">
             실내자전거는 안장 높이만 맞아도 무릎과 허리 통증이 크게 줄어듭니다. 페달을 <strong>가장 아래(6시 방향)</strong>로 내린 상태에서 무릎 각도를 확인하세요.
@@ -562,9 +578,11 @@ function resetBreakAlarm() {
 }
 
 function bindStage(id, animationKey) {
-  const svg = document.querySelector(`[data-svg="${id}"]`);
-  const phase = document.querySelector(`[data-phase="${id}"]`);
-  if (svg) registerStage(id, animationKey, svg, phase);
+  const photoEl = document.querySelector(`[data-photo="${id}"]`);
+  const svgEl = document.querySelector(`[data-svg="${id}"]`);
+  const barEl = document.querySelector(`[data-bar="${id}"]`);
+  const phaseEl = document.querySelector(`[data-phase="${id}"]`);
+  if (photoEl || svgEl) registerStage(id, animationKey, { photoEl, svgEl, barEl, phaseEl });
 }
 
 function renderApp() {
@@ -584,15 +602,15 @@ function renderApp() {
       <div class="header-inner">
         <div class="brand">
           <div class="brand-mark">${iconSvg('spine', 22)}</div>
-          <div>
+          <div class="brand-text">
             <p class="brand-title">내 목·허리 자세 교정 가이드</p>
-            <p class="brand-sub">100% 자체 제작 관절 모션 일러스트 · 오프라인 지원</p>
+            <p class="brand-sub">스튜디오 실사 자세 가이드 · 타이머 · 오프라인 지원</p>
           </div>
         </div>
         <div class="header-actions">
           <button type="button" class="icon-btn ${state.muted ? '' : 'is-active'}" id="btn-mute" title="타이머 비프음 켜기/끄기" aria-label="음소거 토글">
             ${iconSvg(state.muted ? 'soundOff' : 'soundOn', 17)}
-            <span>${state.muted ? '음소거' : '소리'}</span>
+            <span class="btn-label">${state.muted ? '음소거' : '소리'}</span>
           </button>
           <button type="button" class="icon-btn ${state.fontSize === 'large' ? 'is-active' : ''}" id="btn-font" title="글씨 크기 조절" aria-label="글씨 크기 토글">
             ${state.fontSize === 'large' ? 'A+' : 'A'}
@@ -692,7 +710,7 @@ function wireEvents() {
     const btn = document.getElementById('btn-mute');
     if (btn) {
       btn.classList.toggle('is-active', !state.muted);
-      btn.innerHTML = `${iconSvg(state.muted ? 'soundOff' : 'soundOn', 17)}<span>${state.muted ? '음소거' : '소리'}</span>`;
+      btn.innerHTML = `${iconSvg(state.muted ? 'soundOff' : 'soundOn', 17)}<span class="btn-label">${state.muted ? '음소거' : '소리'}</span>`;
     }
   });
 
