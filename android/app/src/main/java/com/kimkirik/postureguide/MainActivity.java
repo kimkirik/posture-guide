@@ -14,8 +14,12 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 
 public class MainActivity extends Activity {
     private static final String OFFLINE_HOST = "posture-guide.local";
@@ -59,10 +63,53 @@ public class MainActivity extends Activity {
                 }
                 if (rawPath.contains("..")) return null;
                 String assetPath = "web" + (rawPath.startsWith("/") ? rawPath : "/" + rawPath);
+                String mime = guessMimeType(assetPath);
+                boolean isMedia = mime.startsWith("video/") || mime.startsWith("image/");
+
                 try {
                     InputStream stream = getAssets().open(assetPath);
-                    return new WebResourceResponse(guessMimeType(assetPath), "UTF-8", stream);
-                } catch (IOException e) {
+                    if (mime.startsWith("video/")) {
+                        byte[] allBytes = readAllBytes(stream);
+                        stream.close();
+                        int total = allBytes.length;
+                        String rangeHeader = null;
+                        Map<String, String> reqHeaders = request.getRequestHeaders();
+                        if (reqHeaders != null) {
+                            for (Map.Entry<String, String> entry : reqHeaders.entrySet()) {
+                                if ("range".equalsIgnoreCase(entry.getKey())) {
+                                    rangeHeader = entry.getValue();
+                                    break;
+                                }
+                            }
+                        }
+
+                        Map<String, String> respHeaders = new HashMap<>();
+                        respHeaders.put("Accept-Ranges", "bytes");
+
+                        if (rangeHeader != null && rangeHeader.startsWith("bytes=")) {
+                            String spec = rangeHeader.substring(6).split(",")[0].trim();
+                            String[] parts = spec.split("-", 2);
+                            int start = parts[0].isEmpty() ? 0 : Integer.parseInt(parts[0]);
+                            int end = (parts.length > 1 && !parts[1].isEmpty())
+                                    ? Integer.parseInt(parts[1])
+                                    : (total - 1);
+                            if (start < 0) start = 0;
+                            if (end >= total) end = total - 1;
+                            if (start > end) {
+                                return new WebResourceResponse(mime, null, 416, "Range Not Satisfiable", respHeaders, new ByteArrayInputStream(new byte[0]));
+                            }
+                            int len = end - start + 1;
+                            respHeaders.put("Content-Range", "bytes " + start + "-" + end + "/" + total);
+                            respHeaders.put("Content-Length", String.valueOf(len));
+                            return new WebResourceResponse(mime, null, 206, "Partial Content", respHeaders, new ByteArrayInputStream(allBytes, start, len));
+                        }
+
+                        respHeaders.put("Content-Length", String.valueOf(total));
+                        return new WebResourceResponse(mime, null, 200, "OK", respHeaders, new ByteArrayInputStream(allBytes));
+                    }
+
+                    return new WebResourceResponse(mime, isMedia ? null : "UTF-8", stream);
+                } catch (IOException | NumberFormatException e) {
                     return null;
                 }
             }
@@ -91,6 +138,16 @@ public class MainActivity extends Activity {
         loadApp();
     }
 
+    private byte[] readAllBytes(InputStream is) throws IOException {
+        ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+        byte[] data = new byte[16384];
+        int nRead;
+        while ((nRead = is.read(data, 0, data.length)) != -1) {
+            buffer.write(data, 0, nRead);
+        }
+        return buffer.toByteArray();
+    }
+
     private void loadApp() {
         errorView.setVisibility(View.GONE);
         webView.setVisibility(View.VISIBLE);
@@ -102,6 +159,8 @@ public class MainActivity extends Activity {
         if (lower.endsWith(".html")) return "text/html";
         if (lower.endsWith(".js") || lower.endsWith(".mjs")) return "application/javascript";
         if (lower.endsWith(".css")) return "text/css";
+        if (lower.endsWith(".mp4")) return "video/mp4";
+        if (lower.endsWith(".webm")) return "video/webm";
         if (lower.endsWith(".png")) return "image/png";
         if (lower.endsWith(".jpg") || lower.endsWith(".jpeg")) return "image/jpeg";
         if (lower.endsWith(".svg")) return "image/svg+xml";

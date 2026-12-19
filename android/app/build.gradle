@@ -6,6 +6,10 @@ android {
     namespace 'com.kimkirik.postureguide'
     compileSdk 35
 
+    androidResources {
+        noCompress 'mp4', 'webm'
+    }
+
     defaultConfig {
         applicationId 'com.kimkirik.postureguide'
         minSdk 26

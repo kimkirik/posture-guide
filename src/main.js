@@ -9,7 +9,8 @@ import {
 import {
   clearStages,
   getPhotoSrc,
-  hasPhotoStage,
+  getVideoSrc,
+  isVideoStage,
   registerStage,
   toggleStagePlay,
   toggleStageSpeed,
@@ -224,36 +225,55 @@ function updateProgressPill() {
 }
 
 function renderStageHtml(stageId, animationKey, title, variant = '') {
-  const isPhoto = hasPhotoStage(animationKey);
-  const mediaHtml = isPhoto
-    ? `<div class="photo-viewport">
+  if (isVideoStage(animationKey)) {
+    return `
+      <div class="anim-stage-wrap ${variant}" data-stage-wrap="${stageId}">
+        <div class="photo-viewport">
+          <video
+            class="stage-video"
+            src="${getVideoSrc(animationKey)}"
+            poster="${getPhotoSrc(animationKey)}"
+            autoplay
+            loop
+            muted
+            playsinline
+            preload="metadata"
+            data-video="${stageId}"
+            aria-label="${title} 자세 시연 동영상"
+          ></video>
+        </div>
+        <div class="stage-progress-track">
+          <div class="stage-progress-bar" data-bar="${stageId}"></div>
+        </div>
+        <div class="stage-controls">
+          <div class="stage-btn-group">
+            <button type="button" class="mini-btn is-active" data-action="toggle-play" data-stage="${stageId}">
+              ${iconSvg('pause', 14)} 일시정지
+            </button>
+            <button type="button" class="mini-btn" data-action="toggle-speed" data-stage="${stageId}">
+              1x 속도
+            </button>
+          </div>
+          <span class="phase-chip" data-phase="${stageId}">동작 시연 중</span>
+        </div>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="anim-stage-wrap ${variant}" data-stage-wrap="${stageId}">
+      <div class="photo-viewport">
         <img
           class="stage-photo"
           src="${getPhotoSrc(animationKey)}"
-          alt="${title} 자세 시연 스튜디오 사진"
+          alt="${title} 피해야 할 자세 예시"
           data-photo="${stageId}"
           loading="eager"
           decoding="async"
         />
-      </div>`
-    : `<svg class="anim-svg" viewBox="0 0 480 300" data-svg="${stageId}" role="img" aria-label="${title} 자세 비교 도해"></svg>`;
-
-  return `
-    <div class="anim-stage-wrap ${variant}" data-stage-wrap="${stageId}">
-      ${mediaHtml}
-      <div class="stage-progress-track">
-        <div class="stage-progress-bar" data-bar="${stageId}"></div>
       </div>
-      <div class="stage-controls">
-        <div class="stage-btn-group">
-          <button type="button" class="mini-btn is-active" data-action="toggle-play" data-stage="${stageId}">
-            ${iconSvg('pause', 14)} 일시정지
-          </button>
-          <button type="button" class="mini-btn" data-action="toggle-speed" data-stage="${stageId}">
-            1x 속도
-          </button>
-        </div>
-        <span class="phase-chip" data-phase="${stageId}">준비 · 호흡</span>
+      <div class="stage-controls is-static">
+        <span class="phase-chip is-danger">⚠️ 피해야 할 자세 (정지 예시)</span>
       </div>
     </div>
   `;
@@ -578,11 +598,10 @@ function resetBreakAlarm() {
 }
 
 function bindStage(id, animationKey) {
-  const photoEl = document.querySelector(`[data-photo="${id}"]`);
-  const svgEl = document.querySelector(`[data-svg="${id}"]`);
+  const videoEl = document.querySelector(`[data-video="${id}"]`);
   const barEl = document.querySelector(`[data-bar="${id}"]`);
   const phaseEl = document.querySelector(`[data-phase="${id}"]`);
-  if (photoEl || svgEl) registerStage(id, animationKey, { photoEl, svgEl, barEl, phaseEl });
+  if (videoEl) registerStage(id, animationKey, { videoEl, barEl, phaseEl });
 }
 
 function renderApp() {
@@ -604,7 +623,7 @@ function renderApp() {
           <div class="brand-mark">${iconSvg('spine', 22)}</div>
           <div class="brand-text">
             <p class="brand-title">내 목·허리 자세 교정 가이드</p>
-            <p class="brand-sub">스튜디오 실사 자세 가이드 · 타이머 · 오프라인 지원</p>
+            <p class="brand-sub">스튜디오 실사 루프 동영상 · 타이머 · 오프라인 지원</p>
           </div>
         </div>
         <div class="header-actions">
