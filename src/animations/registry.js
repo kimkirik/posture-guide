@@ -34,11 +34,11 @@ export function isVideoStage(animationKey) {
 }
 
 export function getVideoSrc(animationKey) {
-  return `./videos/${animationKey}.mp4`;
+  return `./videos/${animationKey}.mp4?v=2`;
 }
 
 export function getPhotoSrc(animationKey) {
-  return `./photos/${animationKey}.jpg`;
+  return `./photos/${animationKey}.jpg?v=2`;
 }
 
 export function registerStage(id, animationKey, stageRefs) {
