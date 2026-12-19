@@ -9,68 +9,6 @@ THUMB_OUT = os.path.join(ROOT, "public", "thumb.jpg")
 os.makedirs(os.path.dirname(LAUNCHER_OUT), exist_ok=True)
 os.makedirs(os.path.dirname(ICON_OUT), exist_ok=True)
 
-# 1. 512x512 App Icon (Teal slate background + clean spine alignment graphic)
-icon = Image.new("RGBA", (512, 512), (0, 0, 0, 0))
-d = ImageDraw.Draw(icon)
-d.rounded_rectangle([0, 0, 512, 512], radius=112, fill=(13, 148, 136, 255))
-d.rounded_rectangle([24, 24, 488, 488], radius=92, outline=(94, 234, 212, 160), width=8)
-
-# Ideal alignment dashed vertical line
-for y in range(74, 444, 28):
-    d.line([(256, y), (256, min(y + 16, 444))], fill=(204, 251, 241, 150), width=6)
-
-# Minimalist human head + spine curve + posture shoulders
-d.ellipse([212, 86, 300, 174], fill=(255, 255, 255, 255))
-d.rounded_rectangle([146, 206, 366, 266], radius=30, fill=(255, 255, 255, 255))
-# Spine nodes glowing softly
-spine_pts = [(256, 212), (242, 264), (256, 316), (270, 368), (256, 420)]
-d.line(spine_pts, fill=(17, 94, 89, 255), width=26, joint="curve")
-for (x, y) in spine_pts:
-    d.ellipse([x - 22, y - 22, x + 22, y + 22], fill=(255, 255, 255, 255), outline=(17, 94, 89, 255), width=8)
-
-icon.save(ICON_OUT)
-icon.save(LAUNCHER_OUT)
-print("Saved icon:", ICON_OUT)
-
-# 2. 1200x800 Portal Thumbnail
-thumb = Image.new("RGB", (1200, 800), (12, 19, 17))
-td = ImageDraw.Draw(thumb)
-
-# Smooth dark teal gradient background
-for y in range(0, 800, 4):
-    ratio = y / 800.0
-    r = int(14 + ratio * 6)
-    g = int(34 + (1 - ratio) * 24)
-    b = int(30 + (1 - ratio) * 22)
-    td.rectangle([0, y, 1200, y + 4], fill=(r, g, b))
-
-# Subtle architectural grid
-for x in range(0, 1200, 60):
-    td.line([(x, 0), (x, 800)], fill=(45, 212, 191, 20), width=1)
-for y in range(0, 800, 60):
-    td.line([(0, y), (1200, y)], fill=(45, 212, 191, 20), width=1)
-
-# Right side clean vector illustration panel
-td.rounded_rectangle([690, 90, 1110, 710], radius=38, fill=(20, 33, 29), outline=(45, 212, 191), width=4)
-# Vertical green alignment line
-for y in range(140, 660, 26):
-    td.line([(900, y), (900, min(y + 15, 660))], fill=(45, 212, 191), width=4)
-# Bad ghost head/neck (coral red dashed feel)
-td.ellipse([800, 206, 890, 296], outline=(248, 113, 113), width=6)
-td.line([(846, 296), (900, 390)], fill=(248, 113, 113), width=8)
-# Good head/neck/torso (crisp teal/white)
-td.ellipse([854, 180, 946, 272], fill=(229, 195, 168), outline=(45, 212, 191), width=6)
-td.rounded_rectangle([850, 322, 950, 560], radius=46, fill=(74, 109, 100), outline=(45, 212, 191), width=5)
-# Spine dots
-for (sx, sy) in [(900, 340), (892, 396), (900, 452), (908, 508), (900, 558)]:
-    td.ellipse([sx - 10, sy - 10, sx + 10, sy + 10], fill=(45, 212, 191))
-# Horizontal tuck arrow
-td.line([(760, 226), (836, 226)], fill=(45, 212, 191), width=8)
-td.polygon([(830, 208), (854, 226), (830, 244)], fill=(45, 212, 191))
-# Badge bottom right
-td.rounded_rectangle([740, 610, 1060, 670], radius=30, fill=(13, 148, 136))
-
-# Left side typography
 def load_font(size):
     candidates = [
         "/System/Library/Fonts/AppleSDGothicNeo.ttc",
@@ -85,27 +23,116 @@ def load_font(size):
                 pass
     return ImageFont.load_default()
 
-f_badge = load_font(30)
-f_title = load_font(74)
-f_sub = load_font(34)
-f_chip = load_font(28)
+# 1. 512x512 App Icon (2x supersampled for crisp anti-aliasing)
+S = 1024
+icon = Image.new("RGBA", (S, S), (0, 0, 0, 0))
+d = ImageDraw.Draw(icon)
+for y in range(0, S, 4):
+    t = y / S
+    c = (int(20 - t * 8), int(184 - t * 68), int(166 - t * 56), 255)
+    d.rectangle([0, y, S, y + 4], fill=c)
 
-td.rounded_rectangle([88, 118, 468, 178], radius=30, fill=(13, 148, 136))
-td.text((120, 130), "100% 자체 제작 SVG 모션", font=f_badge, fill=(255, 255, 255))
+# Rounded mask
+mask = Image.new("L", (S, S), 0)
+md = ImageDraw.Draw(mask)
+md.rounded_rectangle([0, 0, S, S], radius=220, fill=255)
+icon.putalpha(mask)
 
-td.text((88, 228), "내 목·허리", font=f_title, fill=(240, 253, 250))
-td.text((88, 326), "자세 교정 가이드", font=f_title, fill=(94, 234, 212))
+d = ImageDraw.Draw(icon)
+d.rounded_rectangle([40, 40, S - 40, S - 40], radius=184, outline=(153, 246, 228, 130), width=12)
 
-td.text((88, 444), "거북목 · 일자목 · 허리 코어 · O/X 비교", font=f_sub, fill=(176, 204, 196))
-td.text((88, 496), "누워서 폰 자세 · 실내자전거 & 태블릿", font=f_sub, fill=(176, 204, 196))
+# Soft vertical alignment guide
+for y in range(150, 880, 48):
+    d.line([(512, y), (512, min(y + 26, 880))], fill=(204, 251, 241, 150), width=10)
 
-chips = [("운동 타이머 & 비프음", 88), ("다크/라이트", 408)]
-for label, cx in chips:
-    w = 290 if "타이머" in label else 210
-    td.rounded_rectangle([cx, 594, cx + w, 654], radius=20, fill=(24, 42, 37), outline=(45, 212, 191), width=2)
-    td.text((cx + 26, 608), label, font=f_chip, fill=(238, 245, 242))
+# Clean minimalist wellness silhouette (head + gentle curved shoulders + glowing spine beads)
+d.ellipse([428, 178, 596, 346], fill=(255, 255, 255, 255))
+d.pieslice([276, 396, 748, 868], start=180, end=360, fill=(255, 255, 255, 242))
+spine_pts = [(512, 430), (492, 526), (512, 622), (532, 718), (512, 814)]
+d.line(spine_pts, fill=(13, 148, 136, 255), width=36, joint="curve")
+for (x, y) in spine_pts:
+    d.ellipse([x - 32, y - 32, x + 32, y + 32], fill=(255, 255, 255, 255), outline=(15, 118, 110, 255), width=12)
 
-td.text((786, 623), "PC · 모바일 · APK", font=f_badge, fill=(255, 255, 255))
+icon_final = icon.resize((512, 512), Image.LANCZOS)
+icon_final.save(ICON_OUT)
+icon_final.save(LAUNCHER_OUT)
+print("Saved crisp icon:", ICON_OUT)
 
-thumb.save(THUMB_OUT, quality=92)
-print("Saved thumb:", THUMB_OUT)
+# 2. 1200x800 Portal Thumbnail (2x supersampled 2400x1600 -> 1200x800)
+TW, TH = 2400, 1600
+thumb = Image.new("RGB", (TW, TH), (11, 20, 18))
+td = ImageDraw.Draw(thumb)
+
+for y in range(0, TH, 4):
+    ratio = y / TH
+    r = int(13 + ratio * 7)
+    g = int(38 + (1 - ratio) * 28)
+    b = int(34 + (1 - ratio) * 24)
+    td.rectangle([0, y, TW, y + 4], fill=(r, g, b))
+
+# Subtle ambient circles
+td.ellipse([1160, -240, 2560, 1160], fill=(16, 62, 56))
+td.ellipse([-300, 960, 900, 2100], fill=(15, 48, 44))
+
+# Right studio card
+td.rounded_rectangle([1340, 160, 2240, 1440], radius=84, fill=(18, 33, 30), outline=(45, 212, 191), width=8)
+# Subtle inner light gradient top
+td.rounded_rectangle([1360, 180, 2220, 1220], radius=68, fill=(22, 42, 38))
+
+# Ideal alignment dashed line
+for y in range(250, 1160, 48):
+    td.line([(1810, y), (1810, min(y + 26, 1160))], fill=(94, 234, 212), width=8)
+
+# Soft studio character (smooth hair, warm skin, teal athletic top, pearl spine)
+# Hair ponytail & volume
+td.ellipse([1660, 380, 1780, 500], fill=(38, 46, 62))
+# Torso (teal athletic silhouette)
+td.rounded_rectangle([1680, 620, 1940, 1140], radius=110, fill=(13, 148, 136))
+td.rounded_rectangle([1710, 640, 1910, 1120], radius=95, fill=(20, 184, 166))
+# Neck
+td.rounded_rectangle([1772, 535, 1852, 650], radius=36, fill=(242, 200, 170))
+# Head
+td.ellipse([1718, 340, 1906, 540], fill=(248, 214, 188))
+# Hair cap
+td.pieslice([1708, 326, 1910, 520], start=170, end=355, fill=(38, 46, 62))
+# Gentle eye & cheek & smile
+td.ellipse([1846, 430, 1860, 444], fill=(30, 41, 59))
+td.ellipse([1824, 462, 1856, 480], fill=(244, 132, 146))
+td.arc([1842, 474, 1880, 504], start=15, end=140, fill=(154, 107, 82), width=6)
+
+# Spine pearl curve
+for (sx, sy) in [(1810, 670), (1798, 770), (1810, 870), (1822, 970), (1810, 1070)]:
+    td.ellipse([sx - 20, sy - 20, sx + 20, sy + 20], fill=(204, 251, 241), outline=(13, 148, 136), width=8)
+
+# Tuck arrow
+td.line([(1530, 442), (1668, 442)], fill=(94, 234, 212), width=16)
+td.polygon([(1654, 408), (1702, 442), (1654, 476)], fill=(94, 234, 212))
+
+# Bottom pill inside card
+td.rounded_rectangle([1430, 1264, 2150, 1384], radius=60, fill=(13, 148, 136))
+
+# Left typography
+f_badge = load_font(56)
+f_title = load_font(148)
+f_sub = load_font(66)
+f_chip = load_font(52)
+
+td.rounded_rectangle([168, 224, 960, 344], radius=60, fill=(13, 148, 136))
+td.text((234, 250), "스튜디오급 SVG 관절 모션", font=f_badge, fill=(255, 255, 255))
+
+td.text((168, 440), "내 목·허리", font=f_title, fill=(240, 253, 250))
+td.text((168, 636), "자세 교정 가이드", font=f_title, fill=(94, 234, 212))
+
+td.text((168, 880), "거북목 · 일자목 · 허리 코어 · O/X 비교", font=f_sub, fill=(184, 212, 204))
+td.text((168, 984), "누워서 폰 자세 · 실내자전거 & 태블릿", font=f_sub, fill=(184, 212, 204))
+
+chips = [("운동 타이머 & 비프음", 168, 590), ("다크/라이트", 800, 410)]
+for label, cx, w in chips:
+    td.rounded_rectangle([cx, 1180, cx + w, 1300], radius=40, fill=(22, 42, 38), outline=(45, 212, 191), width=5)
+    td.text((cx + 52, 1210), label, font=f_chip, fill=(238, 245, 242))
+
+td.text((1550, 1292), "PC · 모바일 · APK", font=f_badge, fill=(255, 255, 255))
+
+thumb_final = thumb.resize((1200, 800), Image.LANCZOS)
+thumb_final.save(THUMB_OUT, quality=94)
+print("Saved crisp thumb:", THUMB_OUT)
